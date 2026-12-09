@@ -141,4 +141,498 @@
         </div>
         <div class="h-5 w-px bg-[#2a2e39] hidden sm:block"></div>
         <div>
-          <span class="text-[#848
+          <span class="text-[#848e9c] text-[10px] block leading-none">Unrealisiert</span>
+          <strong id="hudUnrealized" class="tabular-nums text-[#00e676]">+0,00 €</strong>
+        </div>
+      </div>
+
+      <!-- Trader Level & XP -->
+      <div class="hidden md:flex flex-col justify-center bg-[#0b0e14]/90 border border-[#2a2e39] rounded-md px-2.5 py-1 min-w-[115px]" title="Verdiene XP durch Trades, Missionen und Erfolge">
+        <div class="flex items-center justify-between text-[10px]">
+          <span id="hudRankTitle" class="font-bold text-[#f59e0b]">Lvl 1 • Rookie</span>
+          <span id="hudXpText" class="tabular-nums text-[#848e9c]">0/500 XP</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#181c27] rounded-full overflow-hidden mt-1">
+          <div id="hudXpBar" class="h-full bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] transition-all duration-300" style="width: 5%"></div>
+        </div>
+      </div>
+
+      <!-- Command Palette Ctrl+K -->
+      <button id="btnCmdPalette" class="px-2 py-1.5 rounded bg-[#181c27] hover:bg-[#232838] border border-[#2a2e39] text-[11px] font-semibold text-[#e2e8f0] flex items-center gap-1 transition" title="Schnellsuche über 120+ XETRA-Aktien (Ctrl+K)">
+        <svg class="w-3.5 h-3.5 text-[#2962ff]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="hidden sm:inline">Suche</span>
+        <kbd class="hidden xl:inline text-[9px] px-1 rounded bg-[#0b0e14] text-[#848e9c] border border-[#2a2e39]">Ctrl+K</kbd>
+      </button>
+
+      <!-- XETRA Heatmap -->
+      <button id="btnOpenHeatmap" class="px-2 py-1.5 rounded bg-[#181c27] hover:bg-[#232838] border border-[#2a2e39] text-[11px] font-semibold text-[#00e676] flex items-center gap-1 transition">
+        <span>🗺️</span>
+        <span class="hidden sm:inline">Heatmap</span>
+      </button>
+
+      <!-- Split-Screen Selector -->
+      <div class="flex items-center bg-[#0b0e14] rounded p-0.5 border border-[#2a2e39]" title="Split-Screen Multi-Chart Layout">
+        <button data-layout="1" class="layout-btn px-2 py-1 rounded text-[10px] font-bold bg-[#2962ff] text-white transition">1x</button>
+        <button data-layout="2" class="layout-btn px-2 py-1 rounded text-[10px] font-bold text-[#848e9c] hover:text-white transition">2x</button>
+        <button data-layout="4" class="layout-btn px-2 py-1 rounded text-[10px] font-bold text-[#848e9c] hover:text-white transition">4x</button>
+      </div>
+
+      <!-- Statistik & Erfolge -->
+      <button id="btnOpenStatsModal" class="px-2 py-1.5 rounded bg-[#181c27] hover:bg-[#232838] border border-[#2a2e39] text-[11px] font-semibold text-[#f59e0b] transition" title="Statistik & Erfolge">
+        🏆
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="btnToggleSound" class="p-1.5 rounded bg-[#181c27] hover:bg-[#232838] border border-[#2a2e39] text-[#e2e8f0] transition" title="Web-Audio Soundeffekte">
+        <span id="soundIcon">🔊</span>
+      </button>
+
+      <!-- Konto Reset -->
+      <button id="btnOpenReset" class="px-2 py-1.5 rounded bg-[#181c27] hover:bg-[#f23645]/20 border border-[#2a2e39] text-[11px] font-semibold text-[#f23645] transition" title="Konto zurücksetzen">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. LAUFENDES NEWS- & WHALE-ALERT-TICKER-BAND
+  ========================================================================== -->
+  <div class="h-[26px] bg-[#0b0e14] border-b border-[#2a2e39] flex items-center overflow-hidden shrink-0 text-[11px]">
+    <div class="px-2.5 h-full bg-[#2962ff] text-white font-bold text-[10px] tracking-wider flex items-center gap-1.5 shrink-0 z-10">
+      <span>⚡ XETRA WIRE</span>
+    </div>
+    <div class="flex-1 overflow-hidden relative">
+      <div id="newsMarqueeTrack" class="marquee-track gap-8 px-4 items-center"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       3. CHART SUPERCHARTS TOOLBAR (TIMEFRAMES, CHART-TYPEN, INDIKATOREN)
+  ========================================================================== -->
+  <div class="min-h-[38px] bg-[#131722] border-b border-[#2a2e39] px-2.5 py-1 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <!-- Aktiver Pane Ticker & Kurs -->
+      <div class="flex items-center gap-1.5 bg-[#0b0e14] border border-[#2a2e39] rounded px-2 py-0.5">
+        <span id="barTicker" class="tabular-nums font-bold text-xs text-white">SAP.DE</span>
+        <span id="barIndexBadge" class="text-[9px] font-bold px-1 rounded bg-[#2962ff]/20 text-[#2962ff]">DAX</span>
+        <span id="barPrice" class="tabular-nums font-bold text-xs text-[#00e676]">238,50 €</span>
+        <span id="barChangePct" class="tabular-nums text-[10px] font-semibold text-[#00e676]">+0,84%</span>
+      </div>
+
+      <!-- Timeframes -->
+      <div class="flex items-center bg-[#0b0e14] rounded p-0.5 border border-[#2a2e39]">
+        <button data-tf="1m" class="tf-btn px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#848e9c] hover:text-white">1m</button>
+        <button data-tf="5m" class="tf-btn px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#2962ff] text-white">5m</button>
+        <button data-tf="15m" class="tf-btn px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#848e9c] hover:text-white">15m</button>
+        <button data-tf="1h" class="tf-btn px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#848e9c] hover:text-white">1h</button>
+        <button data-tf="4h" class="tf-btn px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#848e9c] hover:text-white">4h</button>
+        <button data-tf="1D" class="tf-btn px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#848e9c] hover:text-white">1D</button>
+        <button data-tf="1W" class="tf-btn px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#848e9c] hover:text-white">1W</button>
+      </div>
+
+      <!-- Chart-Typen -->
+      <select id="selectChartType" class="bg-[#0b0e14] border border-[#2a2e39] rounded px-2 py-0.5 text-[11px] font-semibold text-[#e2e8f0] focus:outline-none focus:border-[#2962ff]">
+        <option value="candles">🕯️ Kerzen</option>
+        <option value="hollow">🕯️ Hohlkerzen</option>
+        <option value="heikin">📊 Heikin-Ashi</option>
+        <option value="line">📈 Linie</option>
+        <option value="area">🌊 Fläche (Area)</option>
+        <option value="bars">📉 Balken (OHLC)</option>
+      </select>
+
+      <!-- Technische Indikatoren -->
+      <div class="flex flex-wrap items-center gap-1">
+        <button data-ind="ema20" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#2962ff]/20 text-white border border-[#2962ff]/50">EMA 20</button>
+        <button data-ind="ema50" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#2962ff]/20 text-white border border-[#2962ff]/50">EMA 50</button>
+        <button data-ind="sma200" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] border border-[#2a2e39]">SMA 200</button>
+        <button data-ind="bb" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] border border-[#2a2e39]">BB(20,2)</button>
+        <button data-ind="vwap" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] border border-[#2a2e39]">VWAP</button>
+        <button data-ind="vol" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#2962ff]/20 text-white border border-[#2962ff]/50">Vol</button>
+        <button data-ind="rsi" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] border border-[#2a2e39]">RSI(14)</button>
+        <button data-ind="macd" class="ind-toggle px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] border border-[#2a2e39]">MACD</button>
+      </div>
+    </div>
+
+    <!-- Rechts: Simulations-Speed & Live Yahoo Sync Status -->
+    <div class="flex items-center gap-2">
+      <span id="yahooFeedBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#181c27] border border-[#2a2e39] text-[#848e9c]">Yahoo + Tick-Engine</span>
+      <div class="flex items-center bg-[#0b0e14] rounded p-0.5 border border-[#2a2e39]" title="Markt-Geschwindigkeit">
+        <button data-speed="1" class="speed-btn px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#2962ff] text-white">1x</button>
+        <button data-speed="5" class="speed-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-[#848e9c] hover:text-white">5x</button>
+        <button data-speed="20" class="speed-btn px-1.5 py-0.5 rounded text-[10px] font-bold text-[#848e9c] hover:text-white">20x</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       4. MAIN WORKSPACE: LEFT DRAWING BAR + CENTER CHARTS + RIGHT SIDEBAR
+  ========================================================================== -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+    <!-- A) LINKE ZEICHENWERKZEUG-LEISTE -->
+    <aside class="w-full lg:w-[42px] h-[38px] lg:h-full glass-panel border-b lg:border-b-0 lg:border-r border-[#2a2e39] flex lg:flex-col items-center justify-center lg:justify-start py-1 lg:py-2 gap-1 shrink-0 z-20">
+      <button data-tool="crosshair" class="draw-tool-btn w-8 h-8 rounded flex items-center justify-center bg-[#2962ff]/20 text-[#2962ff]" title="Fadenkreuz">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 3v18M3 12h18"/></svg>
+      </button>
+      <button data-tool="trendline" class="draw-tool-btn w-8 h-8 rounded flex items-center justify-center text-[#848e9c] hover:text-white hover:bg-[#232838]" title="Trendlinie">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19L20 5"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg>
+      </button>
+      <button data-tool="hline" class="draw-tool-btn w-8 h-8 rounded flex items-center justify-center text-[#848e9c] hover:text-white hover:bg-[#232838]" title="Horizontale Preislinie (Support/Resistance)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+      </button>
+      <button data-tool="ruler" class="draw-tool-btn w-8 h-8 rounded flex items-center justify-center text-[#848e9c] hover:text-white hover:bg-[#232838]" title="Preis- & Prozent-Messlineal">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 6v4M12 6v3M16 6v4"/></svg>
+      </button>
+      <button data-tool="fib" class="draw-tool-btn w-8 h-8 rounded flex items-center justify-center text-[#848e9c] hover:text-white hover:bg-[#232838]" title="Fibonacci Retracement (0% - 100%)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M4 14h16M4 19h16"/></svg>
+      </button>
+      <button data-tool="rrbox" class="draw-tool-btn w-8 h-8 rounded flex items-center justify-center text-[#848e9c] hover:text-white hover:bg-[#232838]" title="Long/Short Chance-Risiko-Box">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" stroke="#089981"/><rect x="4" y="13" width="16" height="7" stroke="#f23645"/></svg>
+      </button>
+      <div class="w-px h-5 lg:w-5 lg:h-px bg-[#2a2e39] mx-1 lg:my-1"></div>
+      <button id="btnClearDrawings" class="w-8 h-8 rounded flex items-center justify-center text-[#848e9c] hover:text-[#f23645] hover:bg-[#232838]" title="Alle Zeichnungen auf aktivem Chart löschen">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+    </aside>
+
+    <!-- B) ZENTRALER BEREICH: MULTI-CHART GRID + SUB-PANES + UNTERES DOCK -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+      <!-- MULTI-CHART CONTAINER (1x, 2x, 4x) -->
+      <div id="chartsMasterArea" class="flex-1 flex flex-col min-h-[320px] bg-[#131722] overflow-hidden">
+        <div id="multiChartGrid" class="flex-1 grid grid-cols-1 grid-rows-1 gap-[2px] bg-[#2a2e39] min-h-0">
+          <!-- Pane 0 -->
+          <div id="chartPane-0" data-pane="0" class="chart-pane relative bg-[#131722] overflow-hidden active-pane-ring">
+            <div id="paneLegend-0" class="pointer-events-none absolute top-1.5 left-2 z-20 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] bg-[#131722]/85 px-1.5 py-0.5 rounded"></div>
+            <div id="paneCanvasWrap-0" class="w-full h-full"></div>
+            <canvas id="paneDrawCanvas-0" class="draw-canvas absolute inset-0 z-10 pointer-events-none"></canvas>
+          </div>
+          <!-- Pane 1 -->
+          <div id="chartPane-1" data-pane="1" class="chart-pane hidden relative bg-[#131722] overflow-hidden">
+            <div id="paneLegend-1" class="pointer-events-none absolute top-1.5 left-2 z-20 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] bg-[#131722]/85 px-1.5 py-0.5 rounded"></div>
+            <div id="paneCanvasWrap-1" class="w-full h-full"></div>
+            <canvas id="paneDrawCanvas-1" class="draw-canvas absolute inset-0 z-10 pointer-events-none"></canvas>
+          </div>
+          <!-- Pane 2 -->
+          <div id="chartPane-2" data-pane="2" class="chart-pane hidden relative bg-[#131722] overflow-hidden">
+            <div id="paneLegend-2" class="pointer-events-none absolute top-1.5 left-2 z-20 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] bg-[#131722]/85 px-1.5 py-0.5 rounded"></div>
+            <div id="paneCanvasWrap-2" class="w-full h-full"></div>
+            <canvas id="paneDrawCanvas-2" class="draw-canvas absolute inset-0 z-10 pointer-events-none"></canvas>
+          </div>
+          <!-- Pane 3 -->
+          <div id="chartPane-3" data-pane="3" class="chart-pane hidden relative bg-[#131722] overflow-hidden">
+            <div id="paneLegend-3" class="pointer-events-none absolute top-1.5 left-2 z-20 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] bg-[#131722]/85 px-1.5 py-0.5 rounded"></div>
+            <div id="paneCanvasWrap-3" class="w-full h-full"></div>
+            <canvas id="paneDrawCanvas-3" class="draw-canvas absolute inset-0 z-10 pointer-events-none"></canvas>
+          </div>
+        </div>
+
+        <!-- Synchronisiertes RSI (14) Sub-Chart-Pane -->
+        <div id="rsiSubPane" class="hidden h-[90px] border-t border-[#2a2e39] bg-[#131722] relative shrink-0">
+          <div class="pointer-events-none absolute top-1 left-2 z-10 text-[10px] font-semibold text-[#848e9c]">
+            RSI (14) <span id="rsiValTag" class="tabular-nums text-[#b39ddb] ml-1">50.00</span>
+          </div>
+          <div id="rsiChartDiv" class="w-full h-full"></div>
+        </div>
+
+        <!-- Synchronisiertes MACD (12, 26, 9) Sub-Chart-Pane -->
+        <div id="macdSubPane" class="hidden h-[95px] border-t border-[#2a2e39] bg-[#131722] relative shrink-0">
+          <div class="pointer-events-none absolute top-1 left-2 z-10 text-[10px] font-semibold text-[#848e9c]">
+            MACD (12, 26, 9) <span id="macdValTag" class="tabular-nums text-[#2962ff] ml-1">0.00</span>
+          </div>
+          <div id="macdChartDiv" class="w-full h-full"></div>
+        </div>
+      </div>
+
+      <!-- UNTERES TERMINAL-DOCK -->
+      <section id="terminalDock" class="h-[235px] glass-panel border-t border-[#2a2e39] flex flex-col shrink-0 transition-all duration-200">
+        <!-- Dock Header Tabs -->
+        <div class="min-h-[34px] border-b border-[#2a2e39] px-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 overflow-x-auto">
+            <button data-dtab="positions" class="dtab-btn px-2.5 py-1.5 text-[11px] font-bold border-b-2 border-[#2962ff] text-white whitespace-nowrap">
+              Offene Positionen (<span id="cntPos">0</span>)
+            </button>
+            <button data-dtab="orders" class="dtab-btn px-2.5 py-1.5 text-[11px] font-semibold border-b-2 border-transparent text-[#848e9c] hover:text-white whitespace-nowrap">
+              Offene Orders (<span id="cntOrd">0</span>)
+            </button>
+            <button data-dtab="history" class="dtab-btn px-2.5 py-1.5 text-[11px] font-semibold border-b-2 border-transparent text-[#848e9c] hover:text-white whitespace-nowrap">
+              Order-Historie
+            </button>
+            <button data-dtab="analytics" class="dtab-btn px-2.5 py-1.5 text-[11px] font-semibold border-b-2 border-transparent text-[#848e9c] hover:text-white whitespace-nowrap">
+              Portfolio-Analyse & Equity
+            </button>
+            <button data-dtab="missions" class="dtab-btn px-2.5 py-1.5 text-[11px] font-semibold border-b-2 border-transparent text-[#848e9c] hover:text-white whitespace-nowrap">
+              Missionen & Erfolge (<span id="cntAch">0/12</span>)
+            </button>
+          </div>
+          <button id="btnCollapseDock" class="p-1 rounded hover:bg-[#232838] text-[#848e9c] hover:text-white" title="Dock ein-/ausklappen">
+            <svg id="dockChevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+
+        <!-- Dock Body -->
+        <div id="dockContentArea" class="flex-1 overflow-auto bg-[#0b0e14]/80 p-2 text-xs"></div>
+      </section>
+    </div>
+
+    <!-- C) RECHTE SIDEBAR (360px): WATCHLIST / LEVEL-2 / KI-SCANNER + ORDER-TICKET -->
+    <aside class="w-full lg:w-[360px] glass-panel border-t lg:border-t-0 lg:border-l border-[#2a2e39] flex flex-col shrink-0 lg:h-full overflow-hidden">
+
+      <!-- Mode Switcher Tabs Oben (Watchlist | Level-2 DOM | KI-Scanner) -->
+      <div class="grid grid-cols-3 border-b border-[#2a2e39] bg-[#0b0e14]/70 shrink-0 text-[11px] font-bold">
+        <button data-rtab="watchlist" class="rtab-btn py-2 border-b-2 border-[#2962ff] text-white">Watchlist (120+)</button>
+        <button data-rtab="orderbook" class="rtab-btn py-2 border-b-2 border-transparent text-[#848e9c] hover:text-white">Level-2 DOM</button>
+        <button data-rtab="scanner" class="rtab-btn py-2 border-b-2 border-transparent text-[#848e9c] hover:text-white">KI-Scanner</button>
+      </div>
+
+      <!-- TAB 1: XETRA WATCHLIST -->
+      <div id="rightPanel-watchlist" class="flex-1 flex flex-col min-h-[190px] max-h-[300px] lg:max-h-none overflow-hidden">
+        <!-- Index Filter Tabs -->
+        <div class="px-2 pt-1.5 pb-1 flex items-center gap-1 overflow-x-auto border-b border-[#2a2e39]/60 shrink-0">
+          <button data-idx="ALL" class="idx-filter px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#2962ff] text-white whitespace-nowrap">ALLE</button>
+          <button data-idx="DAX" class="idx-filter px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white whitespace-nowrap">DAX 40</button>
+          <button data-idx="MDAX" class="idx-filter px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white whitespace-nowrap">MDAX</button>
+          <button data-idx="TecDAX" class="idx-filter px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white whitespace-nowrap">TecDAX</button>
+          <button data-idx="SDAX" class="idx-filter px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white whitespace-nowrap">SDAX</button>
+          <button data-idx="GLOBAL" class="idx-filter px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white whitespace-nowrap">US/CRYPTO</button>
+          <button data-idx="FAV" class="idx-filter px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#0b0e14] text-[#f59e0b] hover:text-white whitespace-nowrap">★</button>
+        </div>
+
+        <!-- Suche, Sektor & Sortierung -->
+        <div class="p-1.5 flex items-center gap-1 border-b border-[#2a2e39] shrink-0">
+          <input id="wlSearchInput" type="text" placeholder="Ticker / Name / ISIN..." class="w-1/2 bg-[#0b0e14] border border-[#2a2e39] rounded px-2 py-1 text-[11px] text-white placeholder-[#848e9c] focus:outline-none focus:border-[#2962ff]" />
+          <select id="wlSectorSelect" class="w-1/4 bg-[#0b0e14] border border-[#2a2e39] rounded px-1 py-1 text-[10px] text-[#e2e8f0] focus:outline-none">
+            <option value="ALL">Sektor</option>
+          </select>
+          <select id="wlSortSelect" class="w-1/4 bg-[#0b0e14] border border-[#2a2e39] rounded px-1 py-1 text-[10px] text-[#e2e8f0] focus:outline-none">
+            <option value="default">Index</option>
+            <option value="chgDesc">% Top</option>
+            <option value="chgAsc">% Flop</option>
+            <option value="priceDesc">Kurs ↓</option>
+            <option value="nameAsc">A–Z</option>
+          </select>
+        </div>
+
+        <!-- Watchlist Scroll Container -->
+        <div id="watchlistItemsContainer" class="flex-1 overflow-y-auto divide-y divide-[#2a2e39]/50"></div>
+      </div>
+
+      <!-- TAB 2: LIVE LEVEL-2 XETRA ORDERBUCH (DOM) & TIME & SALES -->
+      <div id="rightPanel-orderbook" class="hidden flex-1 flex flex-col min-h-[220px] overflow-y-auto p-2 text-[11px]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-bold text-white">XETRA Orderbuch (DOM)</span>
+          <span id="domSpreadBadge" class="tabular-nums text-[10px] px-1.5 py-0.5 rounded bg-[#0b0e14] text-[#848e9c]">Spread: 0,04 € (0,02%)</span>
+        </div>
+        <div class="text-[9px] text-[#848e9c] mb-1">Klicke auf einen Preis, um ihn als Limit-Kurs zu übernehmen:</div>
+        <!-- Asks (Verkäufer) -->
+        <div id="domAsksContainer" class="space-y-0.5 mb-1"></div>
+        <!-- Mid Market Spread Bar -->
+        <div id="domMidPriceBar" class="py-1 px-2 my-1 rounded bg-[#0b0e14] border border-[#2a2e39] flex items-center justify-between font-bold">
+          <span id="domLastPrice" class="tabular-nums text-xs text-[#00e676]">238,50 €</span>
+          <span class="text-[10px] text-[#848e9c]">XETRA L2 TIEFE</span>
+        </div>
+        <!-- Bids (Käufer) -->
+        <div id="domBidsContainer" class="space-y-0.5 mb-2"></div>
+
+        <!-- Time & Sales Tape -->
+        <div class="border-t border-[#2a2e39] pt-1.5 flex-1 flex flex-col min-h-[95px]">
+          <div class="text-[10px] font-bold text-[#848e9c] uppercase mb-1">Time & Sales (Live-Trades)</div>
+          <div id="timeAndSalesList" class="flex-1 overflow-y-auto space-y-0.5 font-mono text-[10px]"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TECHNISCHER KI-SIGNAL-SCANNER & SCREENER -->
+      <div id="rightPanel-scanner" class="hidden flex-1 flex flex-col min-h-[220px] overflow-y-auto p-2 text-[11px]">
+        <!-- Tachometer-Analyse für aktive Aktie -->
+        <div class="bg-[#0b0e14] border border-[#2a2e39] rounded-md p-2 mb-2">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold uppercase text-[#848e9c]">KI-Rating: <strong id="aiRatingSym" class="text-white">SAP.DE</strong></span>
+            <span id="aiRatingBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#089981]/20 text-[#00e676]">KAUFEN</span>
+          </div>
+          <!-- Gauge Bar -->
+          <div class="w-full h-2 rounded-full bg-gradient-to-r from-[#f23645] via-[#848e9c] to-[#00e676] relative my-2">
+            <div id="aiGaugeNeedle" class="w-3 h-3 rounded-full bg-white border-2 border-[#0b0e14] shadow absolute -top-0.5 transition-all duration-300" style="left: 68%"></div>
+          </div>
+          <div class="grid grid-cols-4 gap-1 text-[10px] text-center mt-1">
+            <div class="bg-[#181c27] rounded p-1"><span class="text-[#848e9c] block text-[9px]">RSI</span><strong id="aiIndRsi" class="tabular-nums text-white">54</strong></div>
+            <div class="bg-[#181c27] rounded p-1"><span class="text-[#848e9c] block text-[9px]">EMA</span><strong id="aiIndEma" class="text-[#00e676]">Bull</strong></div>
+            <div class="bg-[#181c27] rounded p-1"><span class="text-[#848e9c] block text-[9px]">MACD</span><strong id="aiIndMacd" class="text-[#00e676]">+0.42</strong></div>
+            <div class="bg-[#181c27] rounded p-1"><span class="text-[#848e9c] block text-[9px]">BB</span><strong id="aiIndBb" class="text-[#e2e8f0]">Mid</strong></div>
+          </div>
+        </div>
+
+        <!-- Top-Mover & Ausbruch-Scanner über alle XETRA Aktien -->
+        <div class="text-[10px] font-bold uppercase text-[#848e9c] mb-1">XETRA Live-Breakout & Top-Mover Scanner</div>
+        <div id="xetraScreenerList" class="flex-1 overflow-y-auto space-y-1"></div>
+      </div>
+
+      <!-- PROFI-ORDER-TICKET (UNTEN FEST VERANKERT) -->
+      <div class="border-t border-[#2a2e39] bg-[#181c27] p-2.5 shrink-0">
+        <!-- Long / Short Buttons -->
+        <div class="grid grid-cols-2 gap-1 bg-[#0b0e14] p-0.5 rounded mb-2 border border-[#2a2e39]">
+          <button id="ordBtnLong" class="py-1.5 rounded text-xs font-extrabold bg-[#089981] text-white transition">Kaufen / Long</button>
+          <button id="ordBtnShort" class="py-1.5 rounded text-xs font-extrabold text-[#848e9c] hover:text-white transition">Verkaufen / Short</button>
+        </div>
+
+        <!-- Order-Typ (Market / Limit / Stop) & Hebel (1x - 20x) -->
+        <div class="grid grid-cols-2 gap-1.5 mb-2">
+          <div>
+            <label class="block text-[9px] uppercase text-[#848e9c] mb-0.5">Order-Typ</label>
+            <div class="grid grid-cols-3 bg-[#0b0e14] rounded p-0.5 border border-[#2a2e39] text-[10px] font-bold">
+              <button data-otype="market" class="otype-btn py-0.5 rounded bg-[#232838] text-white">Market</button>
+              <button data-otype="limit" class="otype-btn py-0.5 rounded text-[#848e9c] hover:text-white">Limit</button>
+              <button data-otype="stop" class="otype-btn py-0.5 rounded text-[#848e9c] hover:text-white">Stop</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[9px] uppercase text-[#848e9c] mb-0.5">Hebel (1x–20x)</label>
+            <div class="grid grid-cols-5 bg-[#0b0e14] rounded p-0.5 border border-[#2a2e39] text-[10px] font-bold">
+              <button data-lev="1" class="lev-btn py-0.5 rounded bg-[#2962ff] text-white">1x</button>
+              <button data-lev="2" class="lev-btn py-0.5 rounded text-[#848e9c] hover:text-white">2x</button>
+              <button data-lev="5" class="lev-btn py-0.5 rounded text-[#848e9c] hover:text-white">5x</button>
+              <button data-lev="10" class="lev-btn py-0.5 rounded text-[#848e9c] hover:text-white">10x</button>
+              <button data-lev="20" class="lev-btn py-0.5 rounded text-[#848e9c] hover:text-white">20x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Limit / Stop Trigger Preis -->
+        <div id="triggerPriceBox" class="hidden mb-2">
+          <div class="flex justify-between text-[10px] text-[#848e9c] mb-0.5">
+            <span id="triggerPriceLabel">Limit-Kurs (€)</span>
+            <button id="btnUseCurrentPrice" class="text-[#2962ff] hover:underline">Marktkurs</button>
+          </div>
+          <input id="inpTriggerPrice" type="number" step="0.01" class="tabular-nums w-full bg-[#0b0e14] border border-[#2a2e39] rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-[#2962ff]" />
+        </div>
+
+        <!-- Margin Einsatz + Prozent-Buttons -->
+        <div class="mb-2">
+          <div class="flex justify-between text-[10px] text-[#848e9c] mb-0.5">
+            <span>Margin / Einsatz (€)</span>
+            <span id="lblFreeCash" class="tabular-nums">Frei: 100.000,00 €</span>
+          </div>
+          <div class="flex gap-1">
+            <input id="inpMargin" type="number" min="10" step="100" value="5000" class="tabular-nums flex-1 bg-[#0b0e14] border border-[#2a2e39] rounded px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-[#2962ff]" />
+            <button data-pct="0.10" class="pct-btn px-1.5 py-1 rounded bg-[#0b0e14] border border-[#2a2e39] hover:border-[#2962ff] text-[10px] font-semibold">10%</button>
+            <button data-pct="0.25" class="pct-btn px-1.5 py-1 rounded bg-[#0b0e14] border border-[#2a2e39] hover:border-[#2962ff] text-[10px] font-semibold">25%</button>
+            <button data-pct="0.50" class="pct-btn px-1.5 py-1 rounded bg-[#0b0e14] border border-[#2a2e39] hover:border-[#2962ff] text-[10px] font-semibold">50%</button>
+            <button data-pct="0.99" class="pct-btn px-1.5 py-1 rounded bg-[#0b0e14] border border-[#2a2e39] hover:border-[#2962ff] text-[10px] font-semibold text-[#2962ff]">100%</button>
+          </div>
+        </div>
+
+        <!-- Take Profit, Stop Loss & Trailing Stop -->
+        <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+          <div>
+            <div class="flex justify-between text-[10px] mb-0.5">
+              <span class="text-[#00e676]">Take Profit (€)</span>
+              <span id="lblTpProfit" class="tabular-nums text-[9px] text-[#00e676]"></span>
+            </div>
+            <input id="inpTp" type="number" step="0.01" placeholder="Optional" class="tabular-nums w-full bg-[#0b0e14] border border-[#2a2e39] rounded px-2 py-1 text-xs text-white placeholder-[#848e9c]/50 focus:outline-none focus:border-[#089981]" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] mb-0.5">
+              <span class="text-[#f23645]">Stop Loss (€)</span>
+              <span id="lblSlLoss" class="tabular-nums text-[9px] text-[#f23645]"></span>
+            </div>
+            <input id="inpSl" type="number" step="0.01" placeholder="Optional" class="tabular-nums w-full bg-[#0b0e14] border border-[#2a2e39] rounded px-2 py-1 text-xs text-white placeholder-[#848e9c]/50 focus:outline-none focus:border-[#f23645]" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-1.5 text-[10px] text-[#848e9c] mb-2 cursor-pointer">
+          <input id="chkTrailingStop" type="checkbox" class="rounded bg-[#0b0e14] border-[#2a2e39] text-[#2962ff]" />
+          <span>Trailing-Stop aktivieren (zieht SL bei neuen Hochs/Tiefs automatisch nach)</span>
+        </label>
+
+        <!-- Order-Zusammenfassung & CRV -->
+        <div class="bg-[#0b0e14] border border-[#2a2e39] rounded p-1.5 space-y-0.5 text-[10px] mb-2">
+          <div class="flex justify-between">
+            <span class="text-[#848e9c]">Positionsvolumen (<span id="sumLev">1x</span>)</span>
+            <span id="sumNotional" class="tabular-nums font-bold text-white">5.000,00 €</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#848e9c]">Stückzahl / Gebühr (0,1%)</span>
+            <span id="sumUnitsFee" class="tabular-nums text-[#e2e8f0]">20,96 Stk. • 5,00 €</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#848e9c]">Liquidationskurs / CRV</span>
+            <span id="sumLiqCrv" class="tabular-nums text-[#f23645]">Keine • CRV —</span>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="btnSubmitOrder" class="w-full py-2.5 rounded bg-[#089981] hover:opacity-95 text-white font-extrabold text-xs tracking-wide shadow-lg shadow-[#089981]/20 transition">
+          SAP.DE Kaufen / Long (Market)
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =========================================================================
+       5. MODALS (COMMAND PALETTE CTRL+K, XETRA HEATMAP, STATS & ERFOLGE, RESET)
+  ========================================================================== -->
+
+  <!-- MODAL: COMMAND PALETTE (CTRL+K) -->
+  <div id="modalCmd" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/75 backdrop-blur-sm pt-16 p-4">
+    <div class="glass-panel border border-[#2a2e39] rounded-xl max-w-xl w-full shadow-2xl overflow-hidden">
+      <div class="p-3 border-b border-[#2a2e39] flex items-center gap-2">
+        <svg class="w-4 h-4 text-[#2962ff]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="cmdSearchInput" type="text" placeholder="XETRA-Aktie suchen oder neuen Yahoo-Ticker hinzufügen (z. B. BMW.DE, RHM.DE, PLTR)..." class="flex-1 bg-transparent text-sm text-white placeholder-[#848e9c] focus:outline-none" />
+        <button class="close-modal text-xs text-[#848e9c] hover:text-white px-2 py-1 rounded bg-[#0b0e14]">ESC</button>
+      </div>
+      <div id="cmdResultsList" class="max-h-[340px] overflow-y-auto divide-y divide-[#2a2e39]/50"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: INTERAKTIVE XETRA MARKT-HEATMAP -->
+  <div id="modalHeatmap" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
+    <div class="glass-panel border border-[#2a2e39] rounded-xl max-w-6xl w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-3 border-b border-[#2a2e39] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🗺️</span>
+          <h3 class="text-sm font-extrabold text-white">XETRA Live Markt-Heatmap</h3>
+          <div class="flex items-center gap-1 ml-2">
+            <button data-hm="ALL" class="hm-filter px-2 py-0.5 rounded text-[11px] font-bold bg-[#2962ff] text-white">Alle XETRA</button>
+            <button data-hm="DAX" class="hm-filter px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white">DAX 40</button>
+            <button data-hm="MDAX" class="hm-filter px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white">MDAX</button>
+            <button data-hm="TecDAX" class="hm-filter px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white">TecDAX</button>
+            <button data-hm="SDAX" class="hm-filter px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0b0e14] text-[#848e9c] hover:text-white">SDAX</button>
+          </div>
+        </div>
+        <button class="close-modal px-2.5 py-1 rounded bg-[#0b0e14] border border-[#2a2e39] text-xs text-[#e2e8f0] hover:text-white">Schließen ✕</button>
+      </div>
+      <div id="heatmapGridContainer" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: STATISTIK & TRADER-RÄNGE -->
+  <div id="modalStats" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel border border-[#2a2e39] rounded-xl max-w-2xl w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#2a2e39]">
+        <h3 class="text-sm font-extrabold text-white">🏆 Trader-Karriere, Kennzahlen & Erfolge</h3>
+        <button class="close-modal text-[#848e9c] hover:text-white">✕</button>
+      </div>
+      <div id="statsModalBody" class="mt-3 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: KONTO RESET -->
+  <div id="modalReset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel border border-[#2a2e39] rounded-xl max-w-md w-full p-5 shadow-2xl">
+      <h3 class="text-sm font-extrabold text-white mb-2">Konto wirklich zurücksetzen?</h3>
+      <p class="text-xs text-[#848e9c] mb-4">Alle offenen Positionen, Limit/Stop-Orders, XP und Historie werden gelöscht. Dein Startkapital wird wieder auf <strong class="text-white">100.000,00 €</strong> gesetzt.</p>
+      <div class="flex justify-end gap-2">
+        <button class="close-modal px-3 py-1.5 rounded bg-[#0b0e14] border border-[#2a2e39] text-xs">Abbrechen</button>
+        <button id="btnConfirmReset" class="px-3 py-1.5 rounded bg-[#f23645] text-white font-bold text-xs">Jetzt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastStack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODULARE SCRIPTS IN EXAKTER LADEREIHENFOLGE -->
+  <script src="stocks.js"></script>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
