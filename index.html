@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradePulse XETRA ULTRA – TradingView Supercharts & Börsenspiel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obs: {
+              bg: '#0b0e14',
+              chart: '#131722',
+              panel: 'rgba(24, 28, 39, 0.92)',
+              panelSolid: '#181c27',
+              hover: '#232838',
+              border: '#2a2e39',
+              text: '#e2e8f0',
+              muted: '#848e9c',
+              blue: '#2962ff',
+              bull: '#089981',
+              neon: '#00e676',
+              bear: '#f23645',
+              gold: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #0b0e14;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-panel {
+      background: rgba(24, 28, 39, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0b0e14; }
+    ::-webkit-scrollbar-thumb { background: #2a2e39; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #434651; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px rgba(0, 230, 118, 0.8); }
+      50% { opacity: 0.4; transform: scale(0.85); box-shadow: 0 0 2px rgba(0, 230, 118, 0.2); }
+    }
+    .live-pulse { animation: pulseDot 1.6s infinite ease-in-out; }
+
+    @keyframes tickerMarquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: tickerMarquee 55s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    @keyframes toastIn {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter { animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .active-pane-ring {
+      box-shadow: inset 0 0 0 1.5px #2962ff;
+    }
+
+    .draw-canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col lg:h-screen lg:overflow-hidden bg-[#0b0e14] text-[#e2e8f0] select-none">
+
+  <!-- =========================================================================
+       1. TOP-HEADER & LIVE-INDEX-LEISTE
+  ========================================================================== -->
+  <header class="glass-panel border-b border-[#2a2e39] px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+    <!-- Links: Logo + Live Status + Index Ticker Pills -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-2 pr-2 border-r border-[#2a2e39]">
+        <div class="w-7 h-7 rounded-md bg-gradient-to-br from-[#2962ff] to-[#089981] flex items-center justify-center shadow-lg shadow-[#2962ff]/20">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 4 9-9M15 7h6v6"/>
+          </svg>
+        </div>
+        <div class="leading-none">
+          <div class="font-extrabold text-xs sm:text-sm tracking-tight text-white">TradePulse <span class="text-[#2962ff]">XETRA</span> <span class="text-[10px] px-1 py-0.5 rounded bg-[#f59e0b]/20 text-[#f59e0b] font-bold">ULTRA</span></div>
+          <div class="text-[9px] text-[#848e9c] tracking-wider uppercase mt-0.5">Supercharts Terminal v4.2</div>
+        </div>
+      </div>
+
+      <!-- XETRA Live Status Badge -->
+      <div id="xetraSessionBadge" class="flex items-center gap-1.5 px-2 py-1 rounded bg-[#089981]/15 border border-[#089981]/40 text-[10px] font-bold text-[#00e676]">
+        <span class="w-2 h-2 rounded-full bg-[#00e676] live-pulse"></span>
+        <span id="xetraSessionText">XETRA LIVE</span>
+      </div>
+
+      <!-- Anklickbare Live-Index-Ticker-Pills -->
+      <div id="indexTickerBar" class="hidden xl:flex items-center gap-1.5"></div>
+    </div>
+
+    <!-- Rechts: Account HUD + XP + Quick-Modals -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <!-- Account KPIs -->
+      <div class="flex items-center gap-2.5 bg-[#0b0e14]/90 border border-[#2a2e39] rounded-md px-2.5 py-1 text-[11px]">
+        <div>
+          <span class="text-[#848e9c] text-[10px] block leading-none">Equity</span>
+          <strong id="hudEquity" class="tabular-nums text-white font-bold">100.000,00 €</strong>
+        </div>
+        <div class="h-5 w-px bg-[#2a2e39]"></div>
+        <div class="hidden sm:block">
+          <span class="text-[#848e9c] text-[10px] block leading-none">Cash</span>
+          <strong id="hudCash" class="tabular-nums text-[#e2e8f0]">100.000,00 €</strong>
+        </div>
+        <div class="h-5 w-px bg-[#2a2e39] hidden sm:block"></div>
+        <div>
+          <span class="text-[#848
