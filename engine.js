@@ -36,6 +36,13 @@ class SoundFX {
     this.ctx = null;
   }
 
+  unlock() {
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    } catch (e) {}
+  }
+
   tone(freq, type = 'sine', dur = 0.1, vol = 0.05, delay = 0) {
     if (!this.enabled) return;
     try {
@@ -163,10 +170,14 @@ function loadState() {
   }
 }
 
+let saveStateTimer = null;
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
+  clearTimeout(saveStateTimer);
+  saveStateTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }, 0);
 }
 
 function resetAccountState() {
@@ -434,6 +445,7 @@ function tickMarket() {
   if (!state) return;
   const visibleCount = state.layout;
   const activePanesSymbols = new Set(state.paneSymbols.slice(0, visibleCount));
+  let hasNewCandle = false;
 
   // Alle Assets sanft aktualisieren
   getAllAssets().forEach((asset) => {
@@ -450,6 +462,7 @@ function tickMarket() {
       const last = candles[candles.length - 1];
 
       if (bucket > last.time) {
+        hasNewCandle = true;
         candles.push({
           time: bucket,
           open: last.close,
@@ -504,7 +517,7 @@ function tickMarket() {
   processOrdersAndRisk();
 
   // Nur aktive Charts + Indikatoren & Top-HUD im Tick aktualisieren
-  EngineEvents.onTickChartUpdate();
+  EngineEvents.onTickChartUpdate(hasNewCandle);
 }
 
 function processOrdersAndRisk() {

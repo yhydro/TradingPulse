@@ -18,6 +18,7 @@ let macdChart = null;
 let macdHist = null;
 let macdMain = null;
 let macdSig = null;
+let lastPaneIndicatorUpdate = 0;
 
 function initChartPane(paneIdx) {
   const container = document.getElementById(`paneCanvasWrap-${paneIdx}`);
@@ -516,7 +517,9 @@ function updateTopHudAndBar() {
   renderHeaderIndices();
 }
 
-function handleTickChartsUpdate() {
+function handleTickChartsUpdate(hasNewCandle) {
+  const now = Date.now();
+  const updateIndicators = hasNewCandle || now - lastPaneIndicatorUpdate >= 1000;
   const visibleCount = state.layout;
   for (let i = 0; i < visibleCount; i++) {
     const pObj = paneCharts[i];
@@ -545,10 +548,11 @@ function handleTickChartsUpdate() {
       });
     }
 
-    updatePaneLiveIndicators(i, candles, true);
+    if (updateIndicators) updatePaneLiveIndicators(i, candles, true);
     if (i === state.activePane) updatePaneLegend(i, last);
   }
 
+  if (updateIndicators) lastPaneIndicatorUpdate = now;
   updateTopHudAndBar();
 }
 
@@ -1112,12 +1116,14 @@ function showToast(title, msg, type = 'info') {
     cols[type] || cols.info
   } rounded-lg p-2.5 shadow-2xl`;
   div.innerHTML = `<div class="text-xs font-extrabold">${title}</div><div class="text-[11px] text-[#e2e8f0] mt-0.5">${msg}</div>`;
-  stack.appendChild(div);
-  setTimeout(() => {
-    div.style.opacity = '0';
-    div.style.transition = 'opacity 0.25s';
-    setTimeout(() => div.remove(), 260);
-  }, 3400);
+  requestAnimationFrame(() => {
+    stack.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = '0';
+      div.style.transition = 'opacity 0.25s';
+      setTimeout(() => div.remove(), 260);
+    }, 3400);
+  });
 }
 
 // --- MULTI-CHART LAYOUT, SYMBOL-WECHSEL & TOOLBAR-SYNC ---
@@ -1231,7 +1237,7 @@ function wireEngineEvents() {
         'text-[10px] font-bold px-2 py-0.5 rounded bg-[#089981]/15 border border-[#089981]/40 text-[#00e676]';
     }
   };
-  EngineEvents.onTickChartUpdate = () => handleTickChartsUpdate();
+  EngineEvents.onTickChartUpdate = (hasNewCandle) => handleTickChartsUpdate(hasNewCandle);
   EngineEvents.onPanelsTick = () => {
     renderActiveRightSidebarPanel();
     updateOrderTicketUI();
@@ -1244,7 +1250,6 @@ function wireEngineEvents() {
   };
   EngineEvents.onStateChanged = () => {
     updateTopHudAndBar();
-    renderActiveRightSidebarPanel();
     updateOrderTicketUI();
     if (!state.dockCollapsed) renderDock();
   };
@@ -1252,6 +1257,8 @@ function wireEngineEvents() {
 
 // --- ALLE DOM-EVENT-LISTENER BINDEN ---
 function bindAllEvents() {
+  document.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
+
   // Sektor-Dropdown füllen
   const sectors = [...new Set(XETRA_CATALOG.map((a) => a.sector))].sort();
   const secSel = document.getElementById('wlSectorSelect');
