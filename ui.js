@@ -20,29 +20,74 @@ let macdMain = null;
 let macdSig = null;
 let lastPaneIndicatorUpdate = 0;
 
+function getChartTheme() {
+  const light = state?.theme === 'light';
+  return {
+    background: light ? '#f8fafc' : '#131722',
+    text: light ? '#475569' : '#e2e8f0',
+    grid: light ? '#e2e8f0' : '#1b202e',
+    border: light ? '#cbd5e1' : '#2a2e39',
+    crosshair: light ? '#64748b' : '#848e9c'
+  };
+}
+
+function applyChartTheme() {
+  const colors = getChartTheme();
+  const options = {
+    layout: { background: { type: 'solid', color: colors.background }, textColor: colors.text },
+    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+    rightPriceScale: { borderColor: colors.border },
+    timeScale: { borderColor: colors.border },
+    crosshair: {
+      vertLine: { color: colors.crosshair },
+      horzLine: { color: colors.crosshair }
+    }
+  };
+
+  paneCharts.forEach((pane) => pane?.chart.applyOptions(options));
+  rsiChart?.applyOptions(options);
+  macdChart?.applyOptions(options);
+}
+
+function applyTheme(theme = 'dark') {
+  const light = theme === 'light';
+  document.documentElement.classList.toggle('dark', !light);
+  document.body.classList.toggle('theme-light', light);
+
+  const button = document.getElementById('btnToggleTheme');
+  if (button) {
+    button.setAttribute('aria-pressed', String(light));
+    button.title = light ? 'Zum dunklen Stil wechseln' : 'Zum hellen Stil wechseln';
+    button.setAttribute('aria-label', button.title);
+    document.getElementById('themeIcon').textContent = light ? '🌙' : '☀️';
+  }
+  applyChartTheme();
+}
+
 function initChartPane(paneIdx) {
   const container = document.getElementById(`paneCanvasWrap-${paneIdx}`);
   if (!container || typeof LightweightCharts === 'undefined') return;
   container.innerHTML = '';
+  const colors = getChartTheme();
 
   const chart = LightweightCharts.createChart(container, {
     layout: {
-      background: { type: 'solid', color: '#131722' },
-      textColor: '#e2e8f0',
+      background: { type: 'solid', color: colors.background },
+      textColor: colors.text,
       fontFamily: "'JetBrains Mono', monospace",
       fontSize: 10
     },
     grid: {
-      vertLines: { color: '#1b202e' },
-      horzLines: { color: '#1b202e' }
+      vertLines: { color: colors.grid },
+      horzLines: { color: colors.grid }
     },
     crosshair: {
       mode: LightweightCharts.CrosshairMode.Normal,
-      vertLine: { color: '#848e9c', width: 1, style: 2, labelBackgroundColor: '#2962ff' },
-      horzLine: { color: '#848e9c', width: 1, style: 2, labelBackgroundColor: '#2962ff' }
+      vertLine: { color: colors.crosshair, width: 1, style: 2, labelBackgroundColor: '#2962ff' },
+      horzLine: { color: colors.crosshair, width: 1, style: 2, labelBackgroundColor: '#2962ff' }
     },
-    rightPriceScale: { borderColor: '#2a2e39', scaleMargins: { top: 0.14, bottom: 0.2 } },
-    timeScale: { borderColor: '#2a2e39', timeVisible: true, secondsVisible: false }
+    rightPriceScale: { borderColor: colors.border, scaleMargins: { top: 0.14, bottom: 0.2 } },
+    timeScale: { borderColor: colors.border, timeVisible: true, secondsVisible: false }
   });
 
   const volSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
@@ -146,12 +191,13 @@ function rebuildPaneMainSeries(paneIdx) {
 
 function initSubCharts() {
   if (typeof LightweightCharts === 'undefined') return;
+  const colors = getChartTheme();
   const rsiDiv = document.getElementById('rsiChartDiv');
   rsiChart = LightweightCharts.createChart(rsiDiv, {
-    layout: { background: { type: 'solid', color: '#131722' }, textColor: '#848e9c', fontSize: 10 },
-    grid: { vertLines: { color: '#1b202e' }, horzLines: { color: '#1b202e' } },
-    rightPriceScale: { borderColor: '#2a2e39' },
-    timeScale: { borderColor: '#2a2e39', visible: false }
+    layout: { background: { type: 'solid', color: colors.background }, textColor: colors.text, fontSize: 10 },
+    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+    rightPriceScale: { borderColor: colors.border },
+    timeScale: { borderColor: colors.border, visible: false }
   });
   rsiLine = rsiChart.addLineSeries({ color: '#b39ddb', lineWidth: 1.5, priceLineVisible: false });
   rsiLine.createPriceLine({ price: 70, color: 'rgba(242,54,69,0.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
@@ -159,10 +205,10 @@ function initSubCharts() {
 
   const macdDiv = document.getElementById('macdChartDiv');
   macdChart = LightweightCharts.createChart(macdDiv, {
-    layout: { background: { type: 'solid', color: '#131722' }, textColor: '#848e9c', fontSize: 10 },
-    grid: { vertLines: { color: '#1b202e' }, horzLines: { color: '#1b202e' } },
-    rightPriceScale: { borderColor: '#2a2e39' },
-    timeScale: { borderColor: '#2a2e39', visible: false }
+    layout: { background: { type: 'solid', color: colors.background }, textColor: colors.text, fontSize: 10 },
+    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+    rightPriceScale: { borderColor: colors.border },
+    timeScale: { borderColor: colors.border, visible: false }
   });
   macdHist = macdChart.addHistogramSeries({ priceLineVisible: false });
   macdMain = macdChart.addLineSeries({ color: '#2962ff', lineWidth: 1.4, priceLineVisible: false });
@@ -582,15 +628,29 @@ function renderNewsMarquee() {
   const track = document.getElementById('newsMarqueeTrack');
   if (!track) return;
   const items = [...state.newsFeed, ...state.newsFeed];
+  const availableSymbols = new Set(getAllAssets().map((asset) => asset.symbol));
   track.innerHTML = items
-    .map(
-      (n) => `
-      <div class="flex items-center gap-1.5 whitespace-nowrap">
-        <span class="tabular-nums font-bold text-[10px] px-1.5 py-0.2 rounded bg-[#2962ff]/20 text-[#2962ff]">${n.sym}</span>
-        <span class="text-[#e2e8f0]">${n.text}</span>
-      </div>
-    `
-    )
+    .map((news) => {
+      const targetExists = availableSymbols.has(news.sym);
+      const impact = Number.isFinite(news.impact) && news.impact !== 0;
+      const impactColor = news.impact > 0 ? 'text-[#00e676]' : 'text-[#f23645]';
+      const impactLabel = impact
+        ? `<span class="tabular-nums font-bold ${impactColor}">${news.impact > 0 ? '▲' : '▼'} ${fmtSignedPct(
+            news.impact * 100
+          )}</span>`
+        : '';
+      return `
+        <button type="button" ${
+          targetExists ? `data-news-symbol="${news.sym}" title="Chart für ${news.sym} öffnen"` : ''
+        } class="flex items-center gap-1.5 whitespace-nowrap text-left ${
+          targetExists ? 'cursor-pointer hover:opacity-75' : 'cursor-default'
+        }">
+          <span class="tabular-nums font-bold text-[10px] px-1.5 py-0.2 rounded bg-[#2962ff]/20 text-[#2962ff]">${news.sym}</span>
+          ${impactLabel}
+          <span class="text-[#e2e8f0]">${news.text}</span>
+        </button>
+      `;
+    })
     .join('');
 }
 
@@ -1259,6 +1319,11 @@ function wireEngineEvents() {
 function bindAllEvents() {
   document.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 
+  document.getElementById('newsMarqueeTrack').addEventListener('click', (event) => {
+    const newsButton = event.target.closest('[data-news-symbol]');
+    if (newsButton) selectSymbolForActivePane(newsButton.dataset.newsSymbol);
+  });
+
   // Sektor-Dropdown füllen
   const sectors = [...new Set(XETRA_CATALOG.map((a) => a.sector))].sort();
   const secSel = document.getElementById('wlSectorSelect');
@@ -1348,6 +1413,12 @@ function bindAllEvents() {
     state.sound = sfx.enabled;
     document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
     if (sfx.enabled) sfx.buy();
+    saveState();
+  });
+
+  document.getElementById('btnToggleTheme').addEventListener('click', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    applyTheme(state.theme);
     saveState();
   });
 
@@ -1805,6 +1876,7 @@ function bindAllEvents() {
 
   document.getElementById('btnConfirmReset').addEventListener('click', () => {
     resetAccountState();
+    applyTheme(state.theme);
     document.getElementById('modalReset').classList.add('hidden');
     document.getElementById('modalReset').classList.remove('flex');
     syncToolbarVisualState();
@@ -1830,6 +1902,7 @@ function bindAllEvents() {
 // --- BOOTSTRAP ---
 window.onload = async function () {
   state = loadState();
+  applyTheme(state.theme);
   document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
 
   // Alle Assets initialisieren

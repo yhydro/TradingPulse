@@ -122,6 +122,7 @@ function defaultState() {
     chartType: 'candles',
     speed: 1,
     sound: true,
+    theme: 'dark',
     indicators: {
       ema20: true,
       ema50: true,
@@ -296,6 +297,66 @@ function calcRSI(candles, period = 14) {
   return res;
 }
 
+function calcATR(candles, period = 14) {
+  if (!Number.isInteger(period) || period < 1) {
+    throw new RangeError('ATR period must be a positive integer.');
+  }
+  if (candles.length < period) return [];
+
+  const trueRanges = candles.map((c, i) => {
+    if (i === 0) return c.high - c.low;
+    return Math.max(
+      c.high - c.low,
+      Math.abs(c.high - candles[i - 1].close),
+      Math.abs(c.low - candles[i - 1].close)
+    );
+  });
+
+  let atr = trueRanges.slice(0, period).reduce((sum, range) => sum + range, 0) / period;
+  const result = [{ time: candles[period - 1].time, value: r2(atr) }];
+  for (let i = period; i < candles.length; i++) {
+    atr = (atr * (period - 1) + trueRanges[i]) / period;
+    result.push({ time: candles[i].time, value: r2(atr) });
+  }
+  return result;
+}
+
+function calcStochastic(candles, period = 14, smoothK = 3, smoothD = 3) {
+  if (![period, smoothK, smoothD].every((value) => Number.isInteger(value) && value > 0)) {
+    throw new RangeError('Stochastic periods must be positive integers.');
+  }
+  if (candles.length < period + smoothK + smoothD - 2) return { k: [], d: [] };
+
+  const rawK = [];
+  for (let i = period - 1; i < candles.length; i++) {
+    const window = candles.slice(i - period + 1, i + 1);
+    const highestHigh = Math.max(...window.map((c) => c.high));
+    const lowestLow = Math.min(...window.map((c) => c.low));
+    const range = highestHigh - lowestLow;
+    const value = range === 0 ? 50 : ((candles[i].close - lowestLow) / range) * 100;
+    rawK.push({ time: candles[i].time, value: r2(value) });
+  }
+
+  const k = [];
+  for (let i = smoothK - 1; i < rawK.length; i++) {
+    const window = rawK.slice(i - smoothK + 1, i + 1);
+    k.push({
+      time: rawK[i].time,
+      value: r2(window.reduce((sum, point) => sum + point.value, 0) / smoothK)
+    });
+  }
+
+  const d = [];
+  for (let i = smoothD - 1; i < k.length; i++) {
+    const window = k.slice(i - smoothD + 1, i + 1);
+    d.push({
+      time: k[i].time,
+      value: r2(window.reduce((sum, point) => sum + point.value, 0) / smoothD)
+    });
+  }
+  return { k, d };
+}
+
 function calcMACD(candles) {
   if (candles.length < 30) return { macdLine: [], signalLine: [], hist: [] };
   const ema12 = calcEMA(candles, 12);
@@ -426,6 +487,7 @@ async function fetchYahooLiveCandles(sym, tfKey) {
 // --- ECHTZEIT MICRO-TICK ENGINE & ENTKOPPELTER UI-TAKT ---
 let tickTimer = null;
 let uiPanelTimer = null;
+let nextMarketNewsAt = Date.now() + 15000 + Math.random() * 15000;
 
 function restartTickLoop() {
   if (tickTimer) clearInterval(tickTimer);
@@ -499,25 +561,54 @@ function tickMarket() {
   });
   if (timeAndSales.length > 18) timeAndSales.pop();
 
-  // Gelegentlicher Sektor-News / Whale-Alert Impuls
-  if (Math.random() < 0.012) {
-    const tpl = SECTOR_NEWS_TEMPLATES[Math.floor(Math.random() * SECTOR_NEWS_TEMPLATES.length)];
-    getAllAssets()
-      .filter((a) => a.sector === tpl.sector)
-      .forEach((a) => {
-        const m = ensureMarketSymbol(a.symbol);
-        m.anchor = r2(m.anchor * (1 + tpl.impact));
-      });
-    state.newsFeed.unshift({ sym: tpl.sym, text: tpl.text });
-    if (state.newsFeed.length > 15) state.newsFeed.pop();
-    EngineEvents.onNewsUpdate();
-    EngineEvents.onToast('⚡ XETRA Sektor-Impuls', tpl.text, 'info');
+  if (Date.now() >= nextMarketNewsAt) {
+    publishRandomMarketNews();
+    nextMarketNewsAt = Date.now() + 25000 + Math.random() * 35000;
   }
 
   processOrdersAndRisk();
 
   // Nur aktive Charts + Indikatoren & Top-HUD im Tick aktualisieren
   EngineEvents.onTickChartUpdate(hasNewCandle);
+}
+
+function publishRandomMarketNews() {
+  const templates = SECTOR_NEWS_TEMPLATES.filter(
+    (item) => Number.isFinite(item.impact) && item.impact !== 0
+  );
+  if (!templates.length) return;
+
+  const template = templates[Math.floor(Math.random() * templates.length)];
+  const affectedAssets = getAllAssets().filter((asset) => asset.sector === template.sector);
+  if (!affectedAssets.length) return;
+
+  affectedAssets.forEach((asset) => {
+    const md = ensureMarketSymbol(asset.symbol);
+    md.price = Math.max(0.15, r2(md.price * (1 + template.impact)));
+    md.anchor = md.price;
+
+    Object.values(md.candlesByTf).forEach((candles) => {
+      const last = candles[candles.length - 1];
+      if (!last) return;
+      last.close = md.price;
+      last.high = Math.max(last.high, md.price);
+      last.low = Math.min(last.low, md.price);
+    });
+  });
+
+  state.newsFeed.unshift({
+    sym: template.sym,
+    text: template.text,
+    impact: template.impact
+  });
+  if (state.newsFeed.length > 24) state.newsFeed.pop();
+  EngineEvents.onNewsUpdate();
+  EngineEvents.onToast(
+    template.impact > 0 ? '▲ Simulierter Marktimpuls' : '▼ Simulierter Marktimpuls',
+    template.text,
+    template.impact > 0 ? 'success' : 'error'
+  );
+  saveState();
 }
 
 function processOrdersAndRisk() {

@@ -184,14 +184,40 @@ window.ACHIEVEMENTS = [
 ];
 
 window.SECTOR_NEWS_TEMPLATES = [
-  { sector: 'Rüstung',        sym: 'RHM.DE',  text: 'WHALE ALERT: Großorder über 4,2 Mio. € in RHM.DE & HAG.DE – Verteidigungssektor zieht an!', impact: 0.0045 },
-  { sector: 'Software',       sym: 'SAP.DE',  text: 'XETRA WIRE: SAP.DE meldet starkes Cloud-Backlog-Wachstum – KI-Nachfrage treibt Tech-Werte.', impact: 0.0035 },
-  { sector: 'Automobil',      sym: 'MBG.DE',  text: 'MARKT-FLASH: Europäische Autobauer reagieren volatil auf neue Export- und Absatzzahlen.', impact: -0.003 },
-  { sector: 'Halbleiter',     sym: 'IFX.DE',  text: 'CHIP-RALLY: Infineon, Aixtron & SUSS MicroTec profitieren von steigenden Wafer-Investitionen.', impact: 0.004 },
-  { sector: 'Finanzen',       sym: 'DBK.DE',  text: 'EZB-IMPULS: Zinsausblick stützt Deutsche Bank, Commerzbank & Allianz auf XETRA.', impact: 0.003 },
-  { sector: 'Industrie',      sym: 'SIE.DE',  text: 'AUFTRAGSEINGANG: Deutscher Maschinenbau & Siemens verzeichnen solide Export-Impulse.', impact: 0.0028 },
-  { sector: 'Medizintechnik', sym: 'SHL.DE',  text: 'HEALTHCARE: Institutionelle Umschichtungen in Siemens Healthineers & Sartorius.', impact: 0.0025 },
-  { sector: 'Immobilien',     sym: 'VNA.DE',  text: 'IMMOBILIEN-SEKTOR: Sinkende Renditen bei Bundesanleihen beflügeln Vonovia & LEG.', impact: 0.0035 }
+  { sector: 'Rüstung',        sym: 'RHM.DE',  text: 'Sim-News: Neue Großaufträge sorgen für Kaufinteresse bei Rüstungstiteln.', impact: 0.0045 },
+  { sector: 'Rüstung',        sym: 'HAG.DE',  text: 'Sim-News: Verzögerungen bei einem Beschaffungsprojekt belasten Rüstungswerte.', impact: -0.0038 },
+  { sector: 'Software',       sym: 'SAP.DE',  text: 'Sim-News: Starke Cloud-Nachfrage gibt Software-Aktien Auftrieb.', impact: 0.0035 },
+  { sector: 'Software',       sym: 'MSFT',    text: 'Sim-News: Schwächere Unternehmensausgaben drücken auf Software-Aktien.', impact: -0.0032 },
+  { sector: 'Automobil',      sym: 'MBG.DE',  text: 'Sim-News: Neue Exportauflagen belasten europäische Autobauer.', impact: -0.003 },
+  { sector: 'Automobil',      sym: 'BMW.DE',  text: 'Sim-News: Positive Absatzzahlen sorgen für Rückenwind im Autosektor.', impact: 0.0032 },
+  { sector: 'Halbleiter',     sym: 'IFX.DE',  text: 'Sim-News: Steigende Chip-Nachfrage hebt Halbleiterwerte an.', impact: 0.004 },
+  { sector: 'Halbleiter',     sym: 'NVDA',    text: 'Sim-News: Engpässe in der Lieferkette setzen Chip-Aktien unter Druck.', impact: -0.0042 },
+  { sector: 'Finanzen',       sym: 'DBK.DE',  text: 'Sim-News: Ein freundlicher Zinsausblick stützt Bank- und Versicherungswerte.', impact: 0.003 },
+  { sector: 'Finanzen',       sym: 'CBK.DE',  text: 'Sim-News: Höhere Kreditausfälle belasten den Finanzsektor.', impact: -0.0034 },
+  { sector: 'Industrie',      sym: 'SIE.DE',  text: 'Sim-News: Ein überraschend starker Auftragseingang treibt Industriewerte.', impact: 0.0028 },
+  { sector: 'Industrie',      sym: 'DEZ.DE',  text: 'Sim-News: Schwache Investitionspläne drücken auf Maschinenbauer.', impact: -0.0028 },
+  { sector: 'Medizintechnik', sym: 'SHL.DE',  text: 'Sim-News: Positive Studienergebnisse stärken Medizintechnik-Aktien.', impact: 0.0025 },
+  { sector: 'Medizintechnik', sym: 'SRT3.DE', text: 'Sim-News: Verzögerte Zulassungen sorgen für Abgabedruck im Gesundheitssektor.', impact: -0.003 },
+  { sector: 'Immobilien',     sym: 'VNA.DE',  text: 'Sim-News: Sinkende Renditen geben Immobilienwerten Auftrieb.', impact: 0.0035 },
+  { sector: 'Immobilien',     sym: 'LEG.DE',  text: 'Sim-News: Steigende Finanzierungskosten belasten Immobilien-Aktien.', impact: -0.0035 },
+  { sector: 'Chemie',         sym: 'BAS.DE',  text: 'Sim-News: Günstigere Energiepreise stützen Chemie-Aktien.', impact: 0.003 },
+  { sector: 'Chemie',         sym: 'EVK.DE',  text: 'Sim-News: Schwache Nachfrage lässt Chemiewerte nachgeben.', impact: -0.0032 },
+  { sector: 'Energie',        sym: 'ENR.DE',  text: 'Sim-News: Neue Netzinvestitionen beflügeln Energie-Aktien.', impact: 0.0038 },
+  { sector: 'Energie',        sym: 'RWE.DE',  text: 'Sim-News: Sinkende Strompreise belasten Energieversorger.', impact: -0.0028 },
+  { sector: 'Luftfahrt',      sym: 'AIR.DE',  text: 'Sim-News: Neue Flugzeugbestellungen geben Luftfahrtwerten Rückenwind.', impact: 0.0035 },
+  { sector: 'Luftfahrt',      sym: 'LHA.DE',  text: 'Sim-News: Höhere Treibstoffkosten drücken auf Airline-Aktien.', impact: -0.0035 },
+  { sector: 'Konsumgüter',    sym: 'ADS.DE',  text: 'Sim-News: Gute Einzelhandelsdaten stützen Konsumgüter-Aktien.', impact: 0.0027 },
+  { sector: 'Konsumgüter',    sym: 'PUM.DE',  text: 'Sim-News: Schwache Konsumlaune sorgt für Verkäufe im Konsumsektor.', impact: -0.0027 },
+  { sector: 'E-Commerce',     sym: 'AMZN',    text: 'Sim-News: Höhere Online-Umsätze treiben E-Commerce-Werte an.', impact: 0.0038 },
+  { sector: 'E-Commerce',     sym: 'AG1.DE',  text: 'Sim-News: Sinkende Bestellvolumen belasten E-Commerce-Aktien.', impact: -0.0038 },
+  { sector: 'Rohstoffe',      sym: 'NDA.DE',  text: 'Sim-News: Knappes Kupferangebot hebt Rohstoffwerte an.', impact: 0.004 },
+  { sector: 'Rohstoffe',      sym: 'SDF.DE',  text: 'Sim-News: Nachlassende Metallpreise drücken auf Rohstoff-Aktien.', impact: -0.004 },
+  { sector: 'Biotech',        sym: 'QIA.DE',  text: 'Sim-News: Positive Studiendaten sorgen für Kaufinteresse bei Biotech-Werten.', impact: 0.0042 },
+  { sector: 'Biotech',        sym: 'EVT.DE',  text: 'Sim-News: Ein Studienrückschlag belastet Biotech-Aktien.', impact: -0.0045 },
+  { sector: 'Telekom',        sym: 'DTE.DE',  text: 'Sim-News: Neue Vertragsabschlüsse stützen Telekom-Aktien.', impact: 0.0024 },
+  { sector: 'Telekom',        sym: 'O2D.DE',  text: 'Sim-News: Preisdruck im Mobilfunksektor zieht Telekom-Werte nach unten.', impact: -0.0025 },
+  { sector: 'Logistik',       sym: 'DHL.DE',  text: 'Sim-News: Höhere Frachtvolumen geben Logistik-Aktien Auftrieb.', impact: 0.003 },
+  { sector: 'Logistik',       sym: 'FRA.DE',  text: 'Sim-News: Schwächere Transportnachfrage belastet Logistikwerte.', impact: -0.003 }
 ];
 
 window.RANK_TITLES = [

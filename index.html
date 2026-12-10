@@ -95,6 +95,54 @@
     .draw-canvas {
       touch-action: none;
     }
+
+    body.theme-light {
+      background-color: #f1f5f9;
+      color: #1e293b;
+      color-scheme: light;
+    }
+    body.theme-light .glass-panel {
+      background: rgba(248, 250, 252, 0.96);
+      border-color: #cbd5e1;
+    }
+    body.theme-light [class*="bg-[#0b0e14]"] {
+      background-color: #f8fafc !important;
+    }
+    body.theme-light [class*="bg-[#131722]"] {
+      background-color: #f1f5f9 !important;
+    }
+    body.theme-light [class*="bg-[#181c27]"] {
+      background-color: #e2e8f0 !important;
+    }
+    body.theme-light [class*="bg-[#232838]"]:not([class*="hover:bg"]) {
+      background-color: #e2e8f0 !important;
+    }
+    body.theme-light [class*="hover:bg-[#232838]"]:hover {
+      background-color: #e2e8f0 !important;
+    }
+    body.theme-light [class*="border-[#2a2e39]"],
+    body.theme-light [class*="divide-[#2a2e39]"] > * + * {
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-light [class*="text-white"]:not([class~="bg-[#2962ff]"]):not([class~="bg-[#089981]"]):not([class~="bg-[#f23645]"]) {
+      color: #0f172a !important;
+    }
+    body.theme-light [class*="text-[#e2e8f0]"] {
+      color: #1e293b !important;
+    }
+    body.theme-light [class*="text-[#848e9c]"] {
+      color: #64748b !important;
+    }
+    body.theme-light input,
+    body.theme-light select {
+      color: #1e293b;
+    }
+    body.theme-light [class*="placeholder-[#848e9c]"]::placeholder {
+      color: #64748b !important;
+    }
+    body.theme-light #newsMarqueeTrack {
+      color: #1e293b;
+    }
   </style>
 </head>
 <body class="flex flex-col lg:h-screen lg:overflow-hidden bg-[#0b0e14] text-[#e2e8f0] select-none">
@@ -188,6 +236,11 @@
         <span id="soundIcon">🔊</span>
       </button>
 
+      <!-- Theme Toggle -->
+      <button id="btnToggleTheme" class="p-1.5 rounded bg-[#181c27] hover:bg-[#232838] border border-[#2a2e39] text-[#e2e8f0] transition" type="button" aria-label="Zum hellen Stil wechseln" aria-pressed="false" title="Zum hellen Stil wechseln">
+        <span id="themeIcon">☀️</span>
+      </button>
+
       <!-- Konto Reset -->
       <button id="btnOpenReset" class="px-2 py-1.5 rounded bg-[#181c27] hover:bg-[#f23645]/20 border border-[#2a2e39] text-[11px] font-semibold text-[#f23645] transition" title="Konto zurücksetzen">
         Reset
@@ -200,7 +253,7 @@
   ========================================================================== -->
   <div class="h-[26px] bg-[#0b0e14] border-b border-[#2a2e39] flex items-center overflow-hidden shrink-0 text-[11px]">
     <div class="px-2.5 h-full bg-[#2962ff] text-white font-bold text-[10px] tracking-wider flex items-center gap-1.5 shrink-0 z-10">
-      <span>⚡ XETRA WIRE</span>
+      <span>⚡ SIMULIERTE MARKTNEWS</span>
     </div>
     <div class="flex-1 overflow-hidden relative">
       <div id="newsMarqueeTrack" class="marquee-track gap-8 px-4 items-center"></div>
